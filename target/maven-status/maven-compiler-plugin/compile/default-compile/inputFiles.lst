@@ -1,0 +1,11 @@
+E:\Gemini-Desafio\Biblioteca\src\main\java\luiz\sales\dev\BibliotecaApplication.java
+E:\Gemini-Desafio\Biblioteca\src\main\java\luiz\sales\dev\dtos\LivroResponseDto.java
+E:\Gemini-Desafio\Biblioteca\src\main\java\luiz\sales\dev\models\Livro.java
+E:\Gemini-Desafio\Biblioteca\src\main\java\luiz\sales\dev\dtos\LivroRequestDto.java
+E:\Gemini-Desafio\Biblioteca\src\main\java\luiz\sales\dev\interfaces\LivroService.java
+E:\Gemini-Desafio\Biblioteca\src\main\java\luiz\sales\dev\exceptions\LivroNotFoundException.java
+E:\Gemini-Desafio\Biblioteca\src\main\java\luiz\sales\dev\repositories\LivroRepository.java
+E:\Gemini-Desafio\Biblioteca\src\main\java\luiz\sales\dev\interfaces\api\LivroApi.java
+E:\Gemini-Desafio\Biblioteca\src\main\java\luiz\sales\dev\handler\ExceptionsHandler.java
+E:\Gemini-Desafio\Biblioteca\src\main\java\luiz\sales\dev\services\LivroServiceImpl.java
+E:\Gemini-Desafio\Biblioteca\src\main\java\luiz\sales\dev\controller\LivroController.java

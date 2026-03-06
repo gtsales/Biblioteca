@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LivroServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Biblioteca</a> &gt; <a href="index.source.html" class="el_package">luiz.sales.dev.services</a> &gt; <span class="el_source">LivroServiceImpl.java</span></div><h1>LivroServiceImpl.java</h1><pre class="source lang-java linenums">package luiz.sales.dev.services;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.persistence.QueryTimeoutException;
+import javax.transaction.Transactional;
+
+import org.springframework.stereotype.Service;
+
+import lombok.extern.slf4j.Slf4j;
+import luiz.sales.dev.dtos.LivroRequestDto;
+import luiz.sales.dev.dtos.LivroResponseDto;
+import luiz.sales.dev.exceptions.LivroNotFoundException;
+import luiz.sales.dev.interfaces.LivroService;
+import luiz.sales.dev.models.Livro;
+import luiz.sales.dev.repositories.LivroRepository;
+
+@Service
+<span class="fc" id="L20">@Slf4j</span>
+public class LivroServiceImpl implements LivroService{
+
+	private final LivroRepository livroRepository;
+	
+<span class="fc" id="L25">	public LivroServiceImpl(LivroRepository livroRepository) {</span>
+		
+<span class="fc" id="L27">		this.livroRepository = livroRepository;</span>
+<span class="fc" id="L28">	}</span>
+	
+	@Override
+	public void cadastrarLivro(LivroRequestDto livroDto) {
+		
+<span class="fc" id="L33">		log.debug(&quot;Iniciando o serviço de cadastrar livro!&quot;);</span>
+		
+<span class="fc" id="L35">		Livro livro = convertDtoToModel(livroDto, true);</span>
+		
+		try {
+			
+<span class="fc" id="L39">			livroRepository.save(livro);</span>
+<span class="nc" id="L40">		} catch (QueryTimeoutException e) {</span>
+			
+<span class="nc" id="L42">			log.error(&quot;Erro ao tentar salvar livro no banco! {}&quot;, e.getMessage());</span>
+<span class="fc" id="L43">		}</span>
+		
+<span class="fc" id="L45">		log.debug(&quot;Finalizando o serviço de cadastrar livro!&quot;);</span>
+<span class="fc" id="L46">	}</span>
+	
+	@Override
+	public List&lt;LivroResponseDto&gt; visualizarLivros() {
+		
+<span class="nc" id="L51">		log.debug(&quot;Iniciando a listagem de todos os livros!&quot;);</span>
+		
+<span class="nc" id="L53">		return convertListOfModelToListOfDto(livroRepository.findAllByStatus(true));</span>
+	}
+	
+	@Override
+	public LivroResponseDto encontrarLivroPorIsbn(String isbn) {
+		
+<span class="fc" id="L59">		log.debug(&quot;Iniciando a busca por livro!&quot;);</span>
+		
+<span class="fc" id="L61">		Livro livro = livroRepository.findByIsbn(isbn).orElseThrow(()</span>
+<span class="fc" id="L62">				-&gt; new LivroNotFoundException(&quot;Livro não encontrado para o ISBN: &quot; + isbn));</span>
+		
+<span class="fc" id="L64">		return convertModeloToDto(livro);</span>
+	}
+	
+	@Override
+	@Transactional
+	public void deletarLivroPorIsbn(String isbn) {
+		
+<span class="fc" id="L71">		Livro livro = livroRepository.findByIsbn(isbn).orElseThrow(()</span>
+<span class="nc" id="L72">				-&gt; new LivroNotFoundException(&quot;Livro não encontrado para o ISBN: &quot; + isbn));</span>
+		
+<span class="fc" id="L74">		livro.setStatus(false);</span>
+<span class="fc" id="L75">		log.info(&quot;Livro com ISBN {} marcado como inativo&quot;, isbn);</span>
+<span class="fc" id="L76">	}</span>
+	
+	private LivroResponseDto convertModeloToDto(Livro livro) {
+		
+<span class="fc" id="L80">		return LivroResponseDto.builder()</span>
+<span class="fc" id="L81">				.isbn(livro.getIsbn())</span>
+<span class="fc" id="L82">				.autor(livro.getAutor())</span>
+<span class="fc" id="L83">				.titulo(livro.getTitulo())</span>
+<span class="fc" id="L84">				.anoPublicacao(livro.getAnoPublicacao())</span>
+<span class="fc" id="L85">				.build();</span>
+	}
+	
+	private Livro convertDtoToModel(LivroRequestDto livroDto, boolean status) {
+		
+<span class="fc" id="L90">		return Livro.builder()</span>
+<span class="fc" id="L91">				.isbn(livroDto.getIsbn())</span>
+<span class="fc" id="L92">				.autor(livroDto.getAutor())</span>
+<span class="fc" id="L93">				.titulo(livroDto.getTitulo())</span>
+<span class="fc" id="L94">				.anoPublicacao(livroDto.getAnoPublicacao())</span>
+<span class="fc" id="L95">				.status(status)</span>
+<span class="fc" id="L96">				.build();</span>
+	}
+	
+	private List&lt;LivroResponseDto&gt; convertListOfModelToListOfDto(List&lt;Livro&gt; livros) {
+		
+<span class="nc" id="L101">		List&lt;LivroResponseDto&gt; livrosDto = new ArrayList&lt;&gt;();</span>
+		
+<span class="nc" id="L103">		livros.stream().forEach(livro -&gt; {</span>
+			
+<span class="nc" id="L105">			livrosDto.add(</span>
+<span class="nc" id="L106">					LivroResponseDto.builder()</span>
+<span class="nc" id="L107">					.isbn(livro.getIsbn())</span>
+<span class="nc" id="L108">					.autor(livro.getAutor())</span>
+<span class="nc" id="L109">					.titulo(livro.getTitulo())</span>
+<span class="nc" id="L110">					.anoPublicacao(livro.getAnoPublicacao())</span>
+<span class="nc" id="L111">					.build());</span>
+<span class="nc" id="L112">		});</span>
+		
+<span class="nc" id="L114">		return livrosDto;</span>
+	}
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.8.202204050719</span></div></body></html>
